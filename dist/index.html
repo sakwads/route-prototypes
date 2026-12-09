@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1c23">
+<title>RouTe · device prototypes</title>
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<script>
+/* Theme before first paint: Light, Dark or System (the project's two modes). */
+(function () {
+  try {
+    var pref = localStorage.getItem('route.theme') || 'system';
+    var dark = pref === 'dark' || (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+})();
+</script>
+<link rel="stylesheet" href="/app.css?v=221dc144">
+</head>
+<body>
+<div id="root"></div>
+<script src="/app.js?v=cd24f8a1"></script>
+</body>
+</html>
