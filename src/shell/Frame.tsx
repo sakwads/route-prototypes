@@ -14,23 +14,24 @@ export function useClock(time: string) {
 const useClockValue = () => useSyncExternalStore(l => { clockListeners.add(l); return () => clockListeners.delete(l); }, () => clock, () => clock);
 
 export function isRealDevice(d: Device) {
+  if (d.layout === 'watch') return false; // a watch is always shown in its case
   const coarse = matchMedia('(pointer: coarse)').matches;
   if (d.layout === 'phone') return window.innerWidth < 560;
   return coarse && window.innerWidth <= 1400;
 }
 
-function useStageScale(ref: React.RefObject<HTMLDivElement>, w: number, h: number) {
+function useStageScale(ref: React.RefObject<HTMLDivElement>, w: number, h: number, max = 1) {
   const [scale, setScale] = useState(1);
   useLayoutEffect(() => {
     const el = ref.current; if (!el) return;
     const fit = () => {
       const pad = 48;
-      setScale(Math.min(1, (el.clientWidth - pad) / w, (el.clientHeight - pad) / h));
+      setScale(Math.min(max, (el.clientWidth - pad) / w, (el.clientHeight - pad) / h));
     };
     fit();
     const ro = new ResizeObserver(fit); ro.observe(el);
     return () => ro.disconnect();
-  }, [ref, w, h]);
+  }, [ref, w, h, max]);
   return Math.max(0.2, scale);
 }
 
@@ -52,6 +53,7 @@ function IosGlyphs() {
 
 function StatusBar({ d }: { d: Device }) {
   const time = useClockValue();
+  if (d.layout === 'watch') return null; // watchOS and Wear OS draw the time inside the app
   if (d.statusBar.axis === 'vertical') {
     // iPhone Duo: vertical status bar in the trailing Vertical Bar, under the camera on the outer display.
     const top = d.display === 'outer' ? 74 : 24;
@@ -87,14 +89,24 @@ function StatusBar({ d }: { d: Device }) {
   );
 }
 
+// Hardware buttons. A button with `press` is a real button: it tells the running app (the watch apps listen).
+export const pressHardware = (press: string) => window.dispatchEvent(new CustomEvent('route:hardware', { detail: press }));
+export function useHardware(fn: (press: string) => void) {
+  useEffect(() => { const on = (e: Event) => fn((e as CustomEvent).detail); window.addEventListener('route:hardware', on); return () => window.removeEventListener('route:hardware', on); });
+}
 function Hardware({ d }: { d: Device }) {
   const b = d.bezel;
   return <>
     {d.buttons.map((bt, i) => {
-      const s = bt.side === 'top'
-        ? { left: b + bt.offset, top: -3, width: bt.length, height: 4 }
-        : { top: b + bt.offset, [bt.side]: -3, height: bt.length, width: 4 } as React.CSSProperties;
-      return <span key={i} className={cx('hw-btn', 'hw-' + bt.side)} style={s} />;
+      const t = bt.t ?? 4;
+      const s = (bt.side === 'top'
+        ? { left: b + bt.offset, top: -(t - 1), width: bt.length, height: t }
+        : { top: b + bt.offset, [bt.side]: -(t - 1), height: bt.length, width: t }) as React.CSSProperties;
+      if (bt.color) { s.background = bt.color; s.filter = 'none'; }
+      if (bt.round) s.borderRadius = bt.round;
+      return bt.press
+        ? <button key={i} type="button" className={cx('hw-btn press', 'hw-' + bt.side)} style={s} aria-label={bt.label} title={bt.label} onClick={() => pressHardware(bt.press!)} />
+        : <span key={i} className={cx('hw-btn', 'hw-' + bt.side)} style={s} />;
     })}
     {d.spine && <span className="hw-spine" style={{ width: d.spine + 6, left: -d.spine }} />}
   </>;
@@ -123,7 +135,7 @@ export function Frame({ device: d, children }: { device: Device; children: React
   }, [d]);
 
   const bw = d.screen.w + d.bezel * 2, bh = d.screen.h + d.bezel * 2;
-  const scale = useStageScale(stage, bw + (d.spine ?? 0), bh);
+  const scale = useStageScale(stage, bw + (d.spine ?? 0) + (d.layout === 'watch' ? 40 : 0), bh, d.layout === 'watch' ? 2.4 : 1);
   const safe = d.safeArea;
   const appClass = cx('app', 'p-' + d.platform, 'l-' + d.layout, 'a-' + d.app, d.display && 'd-' + d.display);
 
@@ -144,7 +156,7 @@ export function Frame({ device: d, children }: { device: Device; children: React
         <div className="device-fit" style={{ width: bw * scale, height: bh * scale }}>
           <div className="device" style={{
             width: bw, height: bh, transform: `scale(${scale})`, background: d.body,
-            borderRadius: radiusCss(d.screen.radius, d.bezel), padding: d.bezel,
+            borderRadius: d.bodyRadius ? d.bodyRadius + 'px' : radiusCss(d.screen.radius, d.bezel), padding: d.bezel,
           }}>
             <Hardware d={d} />
             <div className={cx('screen', appClass)} style={{

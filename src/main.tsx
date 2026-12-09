@@ -7,7 +7,7 @@ import './styles.css';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { IconDeviceMobile, IconDeviceTablet, IconBrandAndroid, IconBrandApple, IconBook2, IconLink, IconRefresh, IconSun, IconMoon, IconDeviceDesktop, IconArrowRight, IconCheck } from '@tabler/icons-react';
+import { IconDeviceMobile, IconDeviceTablet, IconBrandAndroid, IconBrandApple, IconBook2, IconDeviceWatch, IconLink, IconRefresh, IconSun, IconMoon, IconDeviceDesktop, IconArrowRight, IconCheck } from '@tabler/icons-react';
 import { devices, deviceFromLocation, type Device } from './devices';
 import { Frame, isRealDevice } from './shell/Frame';
 import { go, setTheme, useTheme, type ThemePref } from './lib/store';
@@ -17,14 +17,17 @@ import { LeadApp, leadRoutes } from './apps/lead';
 import { RegionApp, regionRoutes } from './apps/region';
 import { leadStore, leadJumps } from './apps/leadParts';
 import { CommandApp, commandStore, commandRoutes } from './apps/command';
+import { WatchLeadApp, watchRoutes, watchJumps, runWatchJump, watchStore } from './apps/watchLead';
+import { WearApp, wearRoutes, wearJumps } from './apps/wear';
 
-const routesFor = (d: Device) => d.app === 'driver' ? driverRoutes : d.app === 'command' ? commandRoutes : d.layout === 'tablet' ? regionRoutes : leadRoutes;
-const AppFor = ({ d }: { d: Device }) => d.app === 'driver' ? <DriverApp /> : d.app === 'command' ? <CommandApp /> : d.layout === 'tablet' ? <RegionApp /> : <LeadApp />;
+const routesFor = (d: Device) => d.layout === 'watch' ? (d.app === 'driver' ? wearRoutes : watchRoutes) : d.app === 'driver' ? driverRoutes : d.app === 'command' ? commandRoutes : d.layout === 'tablet' ? regionRoutes : leadRoutes;
+const AppFor = ({ d }: { d: Device }) => d.layout === 'watch' ? (d.app === 'driver' ? <WearApp /> : <WatchLeadApp />) : d.app === 'driver' ? <DriverApp /> : d.app === 'command' ? <CommandApp /> : d.layout === 'tablet' ? <RegionApp /> : <LeadApp />;
 
 type Jump = { group: string; items: Array<{ label: string; run: () => void }> };
 function jumpsFor(d: Device): Jump[] {
+  if (d.layout === 'watch' && d.app === 'lead') return watchJumps.map(g => ({ group: g.group, items: g.items.map(j => ({ label: j[0], run: () => runWatchJump(j) })) }));
   if (d.app === 'driver') {
-    return driverJumps.map(g => ({ group: g.group, items: g.items.map(([label, route, patch]) => ({ label, run: () => { if (patch) driverStore.set(patch as never); go(route); } })) }));
+    return [...(d.id === 'wearos' ? wearJumps : []), ...driverJumps].map(g => ({ group: g.group, items: g.items.map(([label, route, patch]) => ({ label, run: () => { if (patch) driverStore.set(patch as never); go(route); } })) }));
   }
   if (d.app === 'lead') {
     const tab = d.layout === 'tablet';
@@ -36,11 +39,12 @@ function jumpsFor(d: Device): Jump[] {
     c('Stock · approve transfer', 'stock', { transfer: false, sheet: 'transfer' })] }];
 }
 function resetFor(d: Device) {
+  if (d.layout === 'watch' && d.app === 'lead') watchStore.reset();
   (d.app === 'driver' ? driverStore : d.app === 'command' ? commandStore : leadStore).reset();
   go(routesFor(d)[0]);
 }
 
-const deviceIcon = (d: Device) => d.id === 'android' ? IconBrandAndroid : d.layout === 'tablet' ? IconDeviceTablet : d.app === 'command' ? IconBook2 : IconBrandApple;
+const deviceIcon = (d: Device) => d.layout === 'watch' ? IconDeviceWatch : d.id === 'android' ? IconBrandAndroid : d.layout === 'tablet' ? IconDeviceTablet : d.app === 'command' ? IconBook2 : IconBrandApple;
 
 function Mark({ size = 32 }: { size?: number }) {
   return (
@@ -112,7 +116,9 @@ const CHOICES = [
   { id: 'duo', title: 'Duo', blurb: 'Central Command for the national lead. Closed for the glance, open for list and detail.' },
   { id: 'tablet', title: 'Tablet', blurb: 'The region lead’s dashboard: dispatch board, live map, decisions and reconciliation.' },
   { id: 'iphone', title: 'iPhone', blurb: 'The lead app: every decision of the dashboard, from the 05:00 approval to the 18:00 sign-off.' },
+  { id: 'applewatch', title: 'Apple Watch', blurb: 'The lead app on the wrist: notifications to approve or hand to the iPhone, the day at a glance, watch face and Smart Stack.' },
   { id: 'android', title: 'Android', blurb: 'The driver app: pre-trip check, route, shop visit, breakdown and the day package.' },
+  { id: 'wearos', title: 'Wear OS', blurb: 'The driver app on the wrist: next stop, payment, hand-offs and problems, following the phone moment by moment.' },
 ];
 function Chooser({ onPick }: { onPick: (d: Device) => void }) {
   return (
@@ -125,7 +131,7 @@ function Chooser({ onPick }: { onPick: (d: Device) => void }) {
         <div className="chooser-grid">
           {CHOICES.map(c => {
             const d = devices.find(x => x.id === c.id)!;
-            const k = 150 / Math.max(d.screen.w, d.screen.h);
+            const k = (d.layout === 'watch' ? 96 : 150) / Math.max(d.screen.w, d.screen.h);
             return (
               <a key={c.id} href={d.path} className="chooser-card" onClick={e => { e.preventDefault(); onPick(d); }}>
                 <span className="chooser-device" aria-hidden><i style={{ width: d.screen.w * k, height: d.screen.h * k, borderRadius: (typeof d.screen.radius === 'number' ? d.screen.radius : 40) * k + 4 }} /></span>
@@ -169,7 +175,7 @@ function Root() {
   }
   return (
     <div className={cx('workspace', real && 'real')}>
-      {!real && <Panel device={device} onPick={pick} />}
+      {!real && window.innerWidth >= 560 && <Panel device={device} onPick={pick} />}
       <div className="stage-wrap"><Frame device={device}><AppFor d={device} /></Frame>{extra}</div>
     </div>
   );

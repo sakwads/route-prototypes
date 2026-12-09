@@ -55,11 +55,18 @@ and cargo views (box truck, van, motorbike, large-order trip), plus the system s
 
 iPad covers the same states of 06 Dashboard App on the dispatch board, live operations, decisions, routes and reconciliation (with the Resolve R-04 ledger), and a Cargo view page with four vehicles and four views.
 
+Apple Watch (`/applewatch`) runs the lead app on the wrist and shares the lead store with the iPhone and iPad: approve a reroute or a split on the watch and both show it.
+It covers every Apple Watch screen in 07: Short Look and Long Look notifications for each decision, the app's Today and Decisions lists through the day, the watch face and the Smart Stack.
+The Digital Crown switches between the watch face and the app, the side button opens the Smart Stack, and the Action button raises the newest notification.
+
+Wear OS (`/wearos`) runs the driver app on the wrist and follows the phone moment by moment (same screen, same driver store), so switching between Android and Wear OS keeps your place.
+It covers the Wear OS screens in 05: tiles, title cards with an edge button, dialogs, confirmations, the progress ring, voice input and the suggestion map. The crown and side button go back to the route at hand.
+Both watches are always dark, as watchOS and Wear OS are, whatever the page theme.
+
 Duo covers Overview, Regions (list, Nairobi read-only, held truck, Between regions), Fleet (by hour, timeline, truck day), Costs (fuel with the 8-week trend, route margin) and Stock (cover, transfers, impact, tomorrow's routes).
 
 Not wired yet, and shown with the empty-state pattern or left out:
-- Android: Payments and Alerts tabs (no Figma screen exists), and the Wear OS screens.
-- iPhone: the Apple Watch screens.
+- Android: Payments and Alerts tabs (no Figma screen exists).
 - iPad: Shops, Help, Settings, and the other two unassigned-shop fixes.
 - Duo: nothing from Figma is left out. The outer display keeps its glance versions; timeline, trend and Between regions need the phone unfolded.
 
@@ -68,8 +75,11 @@ Where the prototype departs from Figma to keep one story (see the project doc "s
 - The 05:40 load-order alert for KCD-104 is left out, because the driver app says the load matches the plan.
 - Resolve R-04 names Kasarani Duka. Figma names Roysambu Fresh, which is an R-01 stop.
 - The weekly points between week 41 and week 48 on the fuel trend are filled in evenly; Figma only labels the ends.
+- Watches carry the same story fixes as the phones: the plan is published at 05:12 (Wear OS said 05:20 and 05:21), Roysambu Kiosk is stop 6, the load difference is "Rear B · S4" (Wear OS said "Zone B4"),
+  David Njoroge is the driver off sick and John Kamau fits best (Apple Watch said John Kamau and Mercy Achieng), the held-back shop is Kahawa Wholesale, and the top-up comes from Ruaraka.
+- Apple Watch "Load-out clear" shows 06:52; Figma shows 10:36, which is after the trucks left.
 
-Prototype-only wording (not in Figma): the driver "More" menu, the "Flagged to the warehouse" snackbar, the zone-check message for "Empty", the Left cargo view caption, "Nothing needs you" in Decisions, "Back to the list" and the "Covered" / "Waits on transfer" badges on the Duo, the By hour / Timeline switch, the tablet empty states before 07:00 and before 18:00,
+Prototype-only wording (not in Figma): the driver "More" menu, the "Flagged to the warehouse" snackbar, the zone-check message for "Empty", the Left cargo view caption, "Nothing needs you" in Decisions, "Back to the list" and the "Covered" / "Waits on transfer" badges on the Duo, the By hour / Timeline switch, the watches' toasts ("Opened on your iPhone", "Calling …", "Reminder in 5 min", "Opened on your phone"), the Apple Watch list before approval and its Long Looks for auto-approved, unplaced units, ready for sign-off and day closed, the watch glance figures outside 10:34, the tablet empty states before 07:00 and before 18:00,
 and the pre-departure state of the iPhone Routes tab.
 
 Timed steps stand in for waiting: M-Pesa confirms after about 4 s; the breakdown moves Sent → Stops paused → Rescue plan and
@@ -78,6 +88,13 @@ Help on the way → Breakdown closed by itself; the warehouse count returns afte
 Maps are drawings in the RouTe map tokens, not live map data. Device bodies are drawn from the kit measurements; the Duo does not use Apple's bezel image.
 
 ## Changelog
+
+### 9 Dec 2026 · batch 5: watches
+- New frame: Apple Watch Ultra 3 (`/applewatch`), lead app, sharing the lead store with the iPhone and iPad. All Apple Watch screens from 07.
+- New frame: Wear OS watch (`/wearos`), driver app, following the Android phone moment by moment. The Wear OS screens from 05, plus a "Wear OS only" group in Jump to.
+- Watch hardware works: Digital Crown, side button and Action button on the Apple Watch; crown and side button on Wear OS.
+- Small frames scale up on desktop so the watches are readable. The chooser lists six devices.
+- Story fixes carried onto the watches (see "Where the prototype departs from Figma").
 
 ### 9 Dec 2026 · batch 4: remaining journeys and one story
 - iPhone: added every remaining state in the 07 file (dispatch variants, load-out, heavy rain, stock-out, data freshness, reconciliation counting and not served, cargo views) and the five system surfaces.

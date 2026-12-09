@@ -4,7 +4,7 @@
 // iOS and iPadOS 27 kit and the Pixel 11 template.
 
 export type Platform = 'ios' | 'android';
-export type Layout = 'phone' | 'tablet' | 'fold';
+export type Layout = 'phone' | 'tablet' | 'fold' | 'watch';
 export type AppId = 'driver' | 'lead' | 'command';
 
 export type Device = {
@@ -21,7 +21,9 @@ export type Device = {
   bezel: number;            // body thickness around the display
   spine?: number;           // hinge spine on the left (iPhone Duo outer)
   body: string;             // hardware colour (not a brand token)
-  buttons: Array<{ side: 'left' | 'right' | 'top'; offset: number; length: number }>;
+  // t: how far the button stands out (default 4); color: its own finish; press: what pressing it does in the prototype
+  buttons: Array<{ side: 'left' | 'right' | 'top'; offset: number; length: number; t?: number; color?: string; round?: number; press?: 'crown' | 'side' | 'action'; label?: string }>;
+  bodyRadius?: number;      // case corner when it is not the display corner plus the bezel (watches)
   cutout: 'island' | 'punch-hole' | 'lens' | 'none';
   statusBar: { height: number; axis?: 'horizontal' | 'vertical' };
   bottomZone: 'home-indicator' | 'gesture-bar' | 'none';
@@ -74,6 +76,34 @@ export const devices: Device[] = [
     buttons: [{ side: 'top', offset: 699, length: 66 }, { side: 'top', offset: 780, length: 66 }, { side: 'right', offset: 182, length: 112 }],
     cutout: 'none', statusBar: { height: 83, axis: 'vertical' }, bottomZone: 'none',
     safeArea: { top: 0, bottom: 0, left: 0, right: 84 }, systemFont: 'SF Pro',
+  },
+  {
+    // Apple Watch Ultra 3, as drawn in 07 iPhone and Apple Watch: 211 × 257 display, radius 54, titanium case 20 around it.
+    // The Digital Crown and side button work: press the Crown for the watch face or the app, the side button for the Smart Stack.
+    id: 'applewatch', label: 'Apple Watch', device: 'Apple Watch Ultra 3', role: 'Lead app on the wrist', path: '/applewatch', aliases: ['/watch', '/watchos'],
+    platform: 'ios', layout: 'watch', app: 'lead',
+    screen: { w: 211, h: 257, radius: 54 }, bezel: 20, bodyRadius: 66, body: '#8c8780',
+    buttons: [
+      { side: 'right', offset: 50, length: 70, t: 9, color: '#807a73', round: 4 },
+      { side: 'right', offset: 66, length: 38, t: 16, color: '#9e9991', round: 4, press: 'crown', label: 'Digital Crown' },
+      { side: 'right', offset: 140, length: 52, t: 7, color: '#8c8780', round: 3, press: 'side', label: 'Side button' },
+      { side: 'left', offset: 60, length: 44, t: 7, color: '#f26b1c', round: 3, press: 'action', label: 'Action button' },
+    ],
+    cutout: 'none', statusBar: { height: 0 }, bottomZone: 'none',
+    safeArea: { top: 0, bottom: 0, left: 0, right: 0 }, systemFont: 'SF Pro',
+  },
+  {
+    // Wear OS watch, as drawn in 05 Drive App: round 225 × 225 display, a 20 glass bezel and an 8 satin case.
+    // The crown and side button work: both take you back to the route at hand.
+    id: 'wearos', label: 'Wear OS', device: 'Wear OS watch, 45 mm', role: 'Driver app on the wrist', path: '/wearos', aliases: ['/wear'],
+    platform: 'android', layout: 'watch', app: 'driver',
+    screen: { w: 225, h: 225, radius: 112.5 }, bezel: 28, body: '#9e9484',
+    buttons: [
+      { side: 'right', offset: 66, length: 36, t: 9, color: '#b8b0a2', round: 4, press: 'crown', label: 'Crown' },
+      { side: 'right', offset: 120, length: 30, t: 8, color: '#8c8374', round: 3, press: 'side', label: 'Side button' },
+    ],
+    cutout: 'none', statusBar: { height: 0 }, bottomZone: 'none',
+    safeArea: { top: 0, bottom: 0, left: 0, right: 0 }, systemFont: 'Roboto',
   },
 ];
 
