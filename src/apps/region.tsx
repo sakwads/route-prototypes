@@ -13,8 +13,11 @@ import { createStore, go, useRoute, haptic } from '../lib/store';
 import { AiNote, Badge, Button, Card, Chip, EmptyState, Freshness, IconButton, KV, Meter, Segmented, cx, useCountdown, type Tone } from '../lib/ui';
 import { RouteMap, MapAttribution } from '../lib/RouteMap';
 import { useClock } from '../shell/Frame';
-import { leadStore, closeSheet, clockFor, daySummary, decisions, ROUTES, RECON_CARDS, type LeadState } from './leadParts';
+import { leadStore, closeSheet, clockFor, daySummary, decisions, ROUTES, RECON_CARDS, pagePresets, type LeadState } from './leadParts';
 import { VEHICLES, VEHICLE_LABELS, VehicleCargo, type Vehicle } from './leadExtra';
+import { IpadSheet, Avatar, viewStore, r03Driver } from './regionShared';
+import { RoutesBody, RouteSheet, ShopsBody, ShopSheet, HelpBody, SettingsBody } from './regionPages';
+export { viewStore };
 
 export const regionRoutes = ['dispatch', 'dispatch-map', 'live', 'decisions', 'routes', 'shops', 'recon', 'help', 'settings', 'cargo'];
 
@@ -30,9 +33,11 @@ const MAP_PAGES = ['dispatch-map', 'live'];
 export const sidebarStore = createStore('region.sidebar', { collapsed: {} as Record<string, boolean> });
 const isCollapsed = (page: string, c: Record<string, boolean>) => c[page] ?? MAP_PAGES.includes(page);
 
-// iPad-only view state (not part of the shared story): the tab a sheet shows, the route picked on the map, the cargo view.
-export const viewStore = createStore('region.view', { truckTab: 'Route', mapRoute: 'R-01', why: false, cargoView: 'Top', more: false, r03: 'John Kamau' });
-const r03Driver = () => viewStore.get().r03 || 'John Kamau';
+
+// Going to a page keeps the story time. A page that is waiting for its moment (Live map before 07:00, Reconciliation
+// before 18:00) says so and offers a button that moves the day on to the moment the page shows.
+function openPage(route: string) { leadStore.set({ sheet: '' }); go(route); }
+const simulate = (to: 'live' | 'recon') => { haptic(20); leadStore.set({ ...pagePresets[to], sheet: '' } as Partial<LeadState>); };
 
 function Shell({ page, title, subtitle, center, children }: { page: string; title: string; subtitle: string; center?: ReactNode; children: ReactNode }) {
   const s = leadStore.use();
@@ -43,7 +48,7 @@ function Shell({ page, title, subtitle, center, children }: { page: string; titl
   const item = (label: string, Icon: typeof IconHelp, route: string, count: string) => {
     const on = page === route || (route === 'dispatch' && page === 'dispatch-map') || (route === 'live' && page === 'cargo');
     return (
-      <button key={label} type="button" className={cx('side-item', on && 'on')} aria-current={on ? 'page' : undefined} onClick={() => { haptic(); leadStore.set({ sheet: '' }); go(route); }}>
+      <button key={label} type="button" className={cx('side-item', on && 'on')} aria-current={on ? 'page' : undefined} onClick={() => { haptic(); openPage(route); }}>
         <Icon size={20} stroke={2} /><span>{label}</span>{count && <span className="mono-s side-count">{count === 'n' ? openCount(s) : count}</span>}
       </button>
     );
@@ -70,20 +75,6 @@ function Shell({ page, title, subtitle, center, children }: { page: string; titl
   );
 }
 
-// ---------- iPad Sheet ----------
-function IpadSheet({ title, sub, children, footer }: { title: string; sub?: ReactNode; children: ReactNode; footer?: ReactNode }) {
-  return (
-    <div className="ipad-scrim" onClick={closeSheet}>
-      <section className="glass-panel ipad-sheet" role="dialog" aria-modal="true" aria-label={title} onClick={e => e.stopPropagation()}>
-        <span className="ipad-grabber" aria-hidden />
-        <header><button type="button" className="glass ios-round" aria-label="Close" onClick={closeSheet}><IconX size={20} /></button><h2>{title}</h2><span className="ios-round-spacer" /></header>
-        <div className="ipad-sheet-body">{sub && <p className="t-cap t-secondary">{sub}</p>}{children}</div>
-        {footer && <footer className="ipad-sheet-foot">{footer}</footer>}
-      </section>
-    </div>
-  );
-}
-
 // Ranked options, as the tablet screens draw them: numbered cards, Best fit on the first, the action under each,
 // then the manual way out, then the AI line.
 type Opt = { title: string; best?: boolean; body: string; chips: Array<[string, Tone?]>; cta: string; run?: () => void };
@@ -103,7 +94,6 @@ function Ranked({ label, items, alt, note }: { label: string; items: Opt[]; alt?
   </>;
 }
 
-const Avatar = ({ n, on }: { n: string; on?: boolean }) => <span className={cx('avatar', on && 'on')} aria-hidden>{n.split(' ').map(w => w[0]).join('')}</span>;
 
 function Sheets({ s, page }: { s: LeadState; page: string }) {
   switch (s.sheet) {
@@ -122,7 +112,10 @@ function Sheets({ s, page }: { s: LeadState; page: string }) {
     case 'resolve': case 'r04': case 'ipad': case 'noipad': return <ResolveSheet />;
     case 'r01': return <R01Sheet />;
     case 'notserved': return <NotServedSheet />;
-    default: return null;
+    default:
+      if (s.sheet.startsWith('route-')) return <RouteSheet id={s.sheet.slice(6)} />;
+      if (s.sheet.startsWith('shop-')) return <ShopSheet i={Number(s.sheet.slice(5))} />;
+      return null;
   }
 }
 
@@ -593,10 +586,10 @@ const attnSub = (key: string, sub: string, s: LeadState) => key === 'r' ? `R-01 
 function Live() {
   const s = leadStore.use();
   if (s.phase === 'dispatch' || s.phase === 'loadout') {
-    return <Shell page="live" title="Live operations" subtitle="Nairobi region · trucks depart 07:00"><EmptyState icon={<IconMapPin size={24} />} title="No trucks on the road yet" body="The live board starts when the first truck leaves Ruaraka at 07:00." action={<Button onClick={() => go('dispatch')}>Open the dispatch board</Button>} /></Shell>;
+    return <Shell page="live" title="Live operations" subtitle="Nairobi region · trucks depart 07:00"><EmptyState icon={<IconMapPin size={24} />} title="No trucks on the road yet" body="The live board starts when the first truck leaves Ruaraka at 07:00. In this prototype you can move the day on to 10:34." action={<div className="row gap-8 center"><Button variant="primary" icon={<IconClock size={16} />} onClick={() => simulate('live')}>Simulate past 07:00</Button><Button onClick={() => go('dispatch')}>Open the dispatch board</Button></div>} /></Shell>;
   }
   if (s.phase === 'recon') {
-    return <Shell page="live" title="Live operations" subtitle="Nairobi region · cutoff was 18:00"><EmptyState icon={<IconMapPin size={24} />} title="The day is closed" body="The last sale closed at 18:00. Trucks are back at Ruaraka for the count." action={<Button onClick={() => go('recon')}>Open reconciliation</Button>} /></Shell>;
+    return <Shell page="live" title="Live operations" subtitle="Nairobi region · cutoff was 18:00"><EmptyState icon={<IconMapPin size={24} />} title="The day is closed" body="The last sale closed at 18:00. Trucks are back at Ruaraka for the count. In this prototype you can replay the day from 10:34." action={<div className="row gap-8 center"><Button variant="primary" icon={<IconRefresh size={16} />} onClick={() => simulate('live')}>Replay from 10:34</Button><Button onClick={() => openPage('recon')}>Open reconciliation</Button></div>} /></Shell>;
   }
   const d = daySummary(s), bd = s.phase === 'breakdown', v = s.variant, fresh = s.phase === 'fresh', rain = s.phase === 'rain', after = s.phase !== 'live', split = after && s.split;
   const reconn = v === 'reconnecting', stale2 = v === 'stale2';
@@ -704,25 +697,8 @@ function DecisionsPage() {
 
 function RoutesPage() {
   const s = leadStore.use();
-  const pre = s.phase === 'dispatch' || s.phase === 'loadout', bd = s.phase !== 'live' && s.phase !== 'recon' && !pre;
-  const status = (id: string): [string, Tone] => {
-    if (pre) return s.planApproved ? ['Approved', 'success'] : ['Proposed', 'draft'];
-    if (s.phase === 'recon') return ['Back at base', 'info'];
-    if (id === 'R-01') return bd ? ['Breakdown 12:31', 'error'] : s.reroute ? ['On route', 'info'] : ['Delayed · traffic', 'warning'];
-    return ['On route', 'info'];
-  };
-  return (
-    <Shell page="routes" title="Routes" subtitle={`Nairobi region · 14 ${pre ? 'planned' : 'live'} · 4 shown`}>
-      <table className="table">
-        <thead><tr><th>Route</th><th>Truck</th><th>Driver</th><th className="num">Shops</th><th>Windows</th><th className="num">Load</th><th>Status</th></tr></thead>
-        <tbody>{ROUTES.map(r => {
-          const [label, tone] = status(r.id);
-          return <tr key={r.id}><td className="mono">{r.id}</td><td className="mono">{r.truck}</td><td>{r.id === 'R-03' && s.driverAssigned ? r03Driver() : r.driver}</td>
-            <td className="mono num">{r.shops}</td><td>{r.windows}</td><td className="mono num">{r.load}%</td><td><Badge tone={tone}>{label}</Badge></td></tr>;
-        })}</tbody>
-      </table>
-    </Shell>
-  );
+  const pre = s.phase === 'dispatch' || s.phase === 'loadout';
+  return <Shell page="routes" title="Routes" subtitle={`Nairobi region · 14 ${pre ? (s.planApproved ? 'approved' : 'proposed') : s.phase === 'recon' ? 'back at Ruaraka' : 'live'} · as of ${clockFor(s)}`}><RoutesBody /></Shell>;
 }
 
 // ---------- Reconciliation ----------
@@ -745,7 +721,7 @@ const BALANCED_ROWS: Array<[string, string]> = [['R-03 · KDA-219 · John Kamau'
 function Recon() {
   const s = leadStore.use();
   if (s.phase !== 'recon') {
-    return <Shell page="recon" title="Reconciliation" subtitle="Nairobi region · opens at the 18:00 cutoff"><EmptyState icon={<IconChartBar size={24} />} title="Nothing to reconcile yet" body="The three-way check starts after the 18:00 cutoff, when trucks are back at Ruaraka." /></Shell>;
+    return <Shell page="recon" title="Reconciliation" subtitle="Nairobi region · opens at the 18:00 cutoff"><EmptyState icon={<IconChartBar size={24} />} title="Nothing to reconcile yet" body="The three-way check starts after the 18:00 cutoff, when trucks are back at Ruaraka. In this prototype you can move the day on to 18:32." action={<Button variant="primary" icon={<IconClock size={16} />} onClick={() => simulate('recon')}>Simulate past 18:00</Button>} /></Shell>;
   }
   const counting = s.variant === 'counting', signed = s.signed;
   const base: ReconC[] = RECON_CARDS.map((c, i) => (i === 1 && s.r01Accepted ? { ...c, tone: 'success', status: 'Accepted 18:40' } : i === 0 && s.r04Resolved ? { ...c, tone: 'success', status: 'Resolved 18:38' } : { ...c }));
@@ -880,15 +856,18 @@ function CargoPage() {
   );
 }
 
-function NotBuilt({ page, title }: { page: string; title: string }) {
-  return <Shell page={page} title={title} subtitle="Nairobi region"><EmptyState icon={<IconBuildingStore size={24} />} title={`${title} is not in this prototype`} body="This section is not wired yet. The tablet journey covers Dispatch, Live map, Decisions, Routes, Reconciliation and Cargo views." action={<Button onClick={() => go('dispatch')}>Back to Dispatch</Button>} /></Shell>;
+function ShopsPage() {
+  const s = leadStore.use();
+  return <Shell page="shops" title="Shops" subtitle={`Nairobi region · 220 shops · as of ${clockFor(s)}`}><ShopsBody /></Shell>;
 }
+const HelpPage = () => <Shell page="help" title="Help" subtitle="Guides for the region board · operations desk 04:30–21:00"><HelpBody /></Shell>;
+const SettingsPage = () => <Shell page="settings" title="Settings" subtitle="Jane Wanjiku · region lead · Nairobi"><SettingsBody /></Shell>;
 
 export function RegionApp() {
   const route = useRoute('dispatch');
   const screens: Record<string, ReactNode> = {
     dispatch: <Dispatch />, 'dispatch-map': <Dispatch map />, live: <Live />, decisions: <DecisionsPage />, routes: <RoutesPage />, recon: <Recon />, cargo: <CargoPage />,
-    shops: <NotBuilt page="shops" title="Shops" />, help: <NotBuilt page="help" title="Help" />, settings: <NotBuilt page="settings" title="Settings" />,
+    shops: <ShopsPage />, help: <HelpPage />, settings: <SettingsPage />,
   };
   return <>{screens[route] ?? <Dispatch />}</>;
 }

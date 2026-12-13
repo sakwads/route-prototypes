@@ -732,3 +732,23 @@ button.zone-line:not(:disabled):hover { background: var(--route-surface-high); }
 .zone-line.on .zone-chip { background: var(--route-surface-accent-soft); border-color: var(--route-border-accent); font-weight: 600; }
 .live-side { min-height: 0; }
 .kv > .row { flex-direction: row; }
+
+/* ---------- iPad: Routes, Shops, Help, Settings ---------- */
+.tr-btn { cursor: pointer; } .tr-btn:focus-visible { outline: 2px solid var(--route-focus-ring); outline-offset: -2px; }
+.table td .block { display: block; }
+.mini-bar { display: block; width: 96px; height: 6px; border-radius: 3px; background: var(--route-surface-high); overflow: hidden; } .mini-bar i { display: block; height: 100%; background: var(--route-chart-seq-3); border-radius: 3px; }
+.shop-search { width: 320px; margin: 0; flex: none; background: var(--route-surface-high); } .shop-search.wide { width: 100%; max-width: 560px; }
+.help-card { border: 1px solid var(--route-border-default); border-radius: 12px; background: var(--route-surface-default); overflow: hidden; }
+.help-card.on { border-color: var(--route-border-accent); }
+.help-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; text-align: left; } .help-head:hover { background: var(--route-surface-high); }
+.help-head .chev { transition: transform .25s; color: var(--route-icon-default); flex: none; } .help-head .chev.up { transform: rotate(180deg); }
+.help-steps { margin: 0 16px 14px 64px; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; list-style: decimal; }
+.switch-row { align-items: center; }
+.switch { width: 52px; height: 32px; border-radius: 16px; background: var(--route-surface-higher); border: 1px solid var(--route-border-strong); position: relative; flex: none; transition: background .2s; }
+.switch i { position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--route-surface-default); box-shadow: var(--shadow-control); transition: transform .25s var(--spring); }
+.switch.on { background: var(--route-action-primary-default); border-color: var(--route-action-primary-default); } .switch.on i { transform: translateX(20px); background: var(--route-action-primary-text); }
+.t-cols.settings { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.empty .row { justify-content: center; }
+.chooser-jump { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: 4px; font: 600 14px/20px var(--font); color: var(--route-text-link); text-decoration: none; border-radius: 6px; }
+.chooser-jump:hover { text-decoration: underline; }
+.chooser-articles { scroll-margin-top: 24px; }

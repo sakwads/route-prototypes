@@ -22,7 +22,7 @@ The prototypes go with a four-part case study on Medium:
 | `/tablet` | iPad Pro 13″, landscape (1376 × 1032) | Region lead | Region dashboard | Clickable |
 | `/duo` and `/duo-open` | iPhone Duo, outer (466 × 678) and inner (951 × 669) display | National lead | Central Command | Clickable |
 
-`/` is the chooser, with the four Medium articles under the devices. `?frame=iphone` also works. Screens are hash routes (`/android#/shop`), so any state can be linked.
+`/` is the chooser, with the four Medium articles under the devices and a link at the top that scrolls to them. `?frame=iphone` also works. Screens are hash routes (`/android#/shop`), so any state can be linked.
 
 ## Run it
 
@@ -62,6 +62,8 @@ npm run build           # or: npm run dev (rebuilds on save)
 - **Live operations:** the live board, the truck card and truck detail (today so far, time per shop tier, next stops), ranked reroutes, stock-out fixes, breakdown recovery, heavy rain plans, and the board after each is approved.
 - **Data freshness:** dead zone, back online and syncing, no signal for 15 min, reconnecting, data stale, and the Fleet signal sheet.
 - **Reconciliation:** counting, ready for sign-off, signed off (with the end-of-day package), Resolve R-04 (stock and cash choices side by side), R-01's minor variance and Shops not served.
+- **Routes, Shops, Help and Settings:** all 14 routes with a sheet each; the shop list with search, filters and a sheet per shop; guides and the operations desk; notifications, approval rules, appearance and devices.
+- **Time buttons:** a page waiting for its moment (Live map before 07:00, Reconciliation before 18:00) offers a button that moves the day on.
 - **Cargo views:** box truck, van, motorbike and the large-order trip, each from the top, left, back and right; tap a zone for its orders; unplaced units and KDC-407 over capacity at load-out.
 
 ### iPhone Duo (Central Command)
@@ -77,6 +79,7 @@ npm run build           # or: npm run dev (rebuilds on save)
 - **Region lead on the iPad:** Dispatch board → Reassign R-03 (pick a driver) → Fix Kahawa Wholesale → Review changes → Approve all → open KCD-104's truck sheet → View plan → Map view (pick a route) →
   Live map: tap KCD-104 → Open truck → Review reroute → Approve → Notify warehouse → Approve top-up → (Jump to) breakdown, heavy rain, data freshness →
   Reconciliation: Resolve R-04 → R-01 → Shops not served → Sign off → Cargo view: tap a zone, switch views and vehicles.
+  At 05:01, Live map and Reconciliation offer "Simulate past 07:00" and "Simulate past 18:00". Routes, Shops, Help and Settings work at any time of day.
 - **Region lead (iPhone, iPad, Apple Watch):** approve the plan at 05:01 → load-out → live decisions at 10:34 (reroute, stock-out) → breakdown at 12:33 → heavy rain → data freshness → reconciliation and sign-off at 18:32 → cargo views.
 - **National lead (iPhone Duo):** Overview → Regions (Nairobi read-only, held truck KDK-512, between regions) → Fleet (by hour, timeline, KBT-221's day) → Costs (fuel, route margin) → Stock (cover Ruaraka: review and approve the Nakuru transfer).
 
@@ -88,6 +91,15 @@ npm run build           # or: npm run dev (rebuilds on save)
   The sidebar collapse and the Inspector open and close were clicked through. Text contrast passes WCAG AA in both modes.
 
 ## Changelog
+
+### 13 Dec 2026 · iPad: every page built, time can be moved on
+- **Move the day on:** a page that is waiting for its moment now says so and offers a button. Live map before 07:00 has "Simulate past 07:00" (opens the live board at 10:34), Reconciliation before 18:00 has "Simulate past 18:00" (opens the count at 18:32), and Live map after the close has "Replay from 10:34". The sidebar keeps the story time.
+- **Routes:** all 14 routes with area, progress, load and status for the time of day; filter by Needs attention or On plan; each route opens its sheet (R-01 opens the truck sheet).
+- **Shops:** the shop list with search, size filter, window, payment method, today’s order and today’s status for the time of day; each shop opens a sheet with its profile, recent visits and what the routing agent has learned. Held-back shops link to their fix.
+- **Help:** guides for each part of the board, the operations desk, Report a problem and What’s new.
+- **Settings:** profile, notifications, approval rules (auto-approve, escalation), appearance (Light, Dark, System) and signed-in devices.
+- **Chooser page:** a “Read the case study” link under the intro scrolls down to the four articles.
+- Checked: the new pages and sheets in Light and Dark (3,860 text nodes, no WCAG AA failures, no script errors), and the time buttons, filters, search, sheets, switches and the case-study link clicked through.
 
 ### 13 Dec 2026 · iPad journeys in depth
 - **iPad sheets:** every focused task now opens in the centred iPad sheet, with the actions in a footer, replacing the narrow side panel.

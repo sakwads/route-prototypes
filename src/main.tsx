@@ -7,7 +7,7 @@ import './styles.css';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { IconDeviceMobile, IconDeviceTablet, IconBrandAndroid, IconBrandApple, IconBook2, IconDeviceWatch, IconLink, IconRefresh, IconSun, IconMoon, IconDeviceDesktop, IconArrowRight, IconCheck, IconExternalLink } from '@tabler/icons-react';
+import { IconDeviceMobile, IconDeviceTablet, IconBrandAndroid, IconBrandApple, IconBook2, IconDeviceWatch, IconLink, IconRefresh, IconSun, IconMoon, IconDeviceDesktop, IconArrowRight, IconArrowDown, IconCheck, IconExternalLink } from '@tabler/icons-react';
 import { devices, deviceFromLocation, type Device } from './devices';
 import { Frame, isRealDevice } from './shell/Frame';
 import { go, setTheme, useTheme, type ThemePref } from './lib/store';
@@ -135,6 +135,7 @@ function Chooser({ onPick }: { onPick: (d: Device) => void }) {
         <p className="eyebrow">Device prototypes</p>
         <h1>Four journeys, one prototype</h1>
         <p className="chooser-lead">Pick a device. Each opens the same prototype in a different frame, and you can switch frames at any point without losing where you are.</p>
+        <a href="#case-study" className="chooser-jump" onClick={e => { e.preventDefault(); document.getElementById('case-study')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }}>Read the case study · 4 articles on Medium<IconArrowDown size={16} /></a>
         <div className="chooser-grid">
           {CHOICES.map(c => {
             const d = devices.find(x => x.id === c.id)!;
@@ -150,7 +151,7 @@ function Chooser({ onPick }: { onPick: (d: Device) => void }) {
             );
           })}
         </div>
-        <section className="chooser-articles" aria-labelledby="case-study">
+        <section className="chooser-articles" id="case-study-section" aria-labelledby="case-study">
           <h2 id="case-study" className="t-h2">Read the case study</h2>
           <p className="chooser-lead">Four articles on Medium walk through the design behind these prototypes.</p>
           <div className="article-grid">

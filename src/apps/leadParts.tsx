@@ -27,6 +27,8 @@ const am = { ...base, phase: 'dispatch', planApproved: false };
 const live = { ...base, phase: 'live', planApproved: true, driverAssigned: true, shopFixed: true, overOk: true, placedOk: true };
 const pm = { ...live, reroute: true, topup: true, split: true, rainOk: true };
 const eve = { ...pm, phase: 'recon', signed: false, r01Accepted: false, r04Resolved: false };
+// Where a page opens when you go to it from the iPad sidebar at another time of day.
+export const pagePresets = { live: { ...live, reroute: false, topup: false }, recon: eve };
 type J = [string, object, string, string];
 export const leadJumps: Array<{ group: string; items: J[] }> = [
   { group: 'Dispatch · 05:01', items: [['Plan ready', am, 'today', 'dispatch'], ['Escalated · 05:15', { ...am, variant: 'escalated' }, 'today', 'dispatch'], ['Auto-approved · 05:20', { ...am, planApproved: true, variant: 'auto' }, 'today', 'dispatch'],
