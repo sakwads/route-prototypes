@@ -65,8 +65,8 @@ export function Meter({ value, label, tone }: { value: number; label: string; to
   );
 }
 
-export function Row({ lead, title, sub, trail, onClick, chevron, tall }: {
-  lead?: ReactNode; title: ReactNode; sub?: ReactNode; trail?: ReactNode; onClick?: () => void; chevron?: boolean; tall?: boolean;
+export function Row({ lead, title, sub, trail, onClick, chevron, tall, selected }: {
+  lead?: ReactNode; title: ReactNode; sub?: ReactNode; trail?: ReactNode; onClick?: () => void; chevron?: boolean; tall?: boolean; selected?: boolean;
 }) {
   const inner = <>
     {lead && <span className="row-lead">{lead}</span>}
@@ -75,7 +75,7 @@ export function Row({ lead, title, sub, trail, onClick, chevron, tall }: {
     {chevron && <IconChevronRight size={18} className="row-chev" aria-hidden />}
   </>;
   return onClick
-    ? <button type="button" className={cx('list-row', tall && 'tall')} onClick={() => { haptic(); onClick(); }}>{inner}</button>
+    ? <button type="button" className={cx('list-row', tall && 'tall', selected && 'on')} aria-current={selected || undefined} onClick={() => { haptic(); onClick(); }}>{inner}</button>
     : <div className={cx('list-row', tall && 'tall')}>{inner}</div>;
 }
 

@@ -5,7 +5,7 @@ import {
   IconLayoutDashboard, IconMapPin, IconCircleCheck, IconRoute, IconBuildingStore, IconChartBar, IconHelp, IconSettings, IconSearch, IconMenu2,
   IconCalendar, IconFilter, IconSparkles, IconTruck, IconX, IconCheck, IconAlertTriangle, IconChevronDown, IconPlus, IconMinus, IconCurrentLocation, IconRoad, IconClock,
 } from '@tabler/icons-react';
-import { go, useRoute, haptic } from '../lib/store';
+import { createStore, go, useRoute, haptic } from '../lib/store';
 import { AiNote, Badge, Button, Card, Chip, EmptyState, IconButton, KV, Row, Segmented, cx, useCountdown } from '../lib/ui';
 import { RouteMap, MapAttribution } from '../lib/RouteMap';
 import { useClock } from '../shell/Frame';
@@ -25,6 +25,12 @@ const MORE = [['Reconciliation', IconChartBar, 'recon'], ['Help', IconHelp, 'hel
 
 const openCount = (s: LeadState) => decisions(s, true).open.length;
 
+// Sidebar collapse (the menu button). In landscape it collapses the sidebar and the content reflows to full width.
+// Map views open collapsed, as in the Figma map views; other pages keep it open unless the lead collapses it.
+const MAP_PAGES = ['dispatch-map', 'live'];
+export const sidebarStore = createStore('region.sidebar', { collapsed: {} as Record<string, boolean> });
+const isCollapsed = (page: string, c: Record<string, boolean>) => c[page] ?? MAP_PAGES.includes(page);
+
 function Shell({ page, title, subtitle, center, children }: { page: string; title: string; subtitle: string; center?: ReactNode; children: ReactNode }) {
   const s = leadStore.use();
   useClock(clockFor(s));
@@ -36,15 +42,20 @@ function Shell({ page, title, subtitle, center, children }: { page: string; titl
       </button>
     );
   };
+  const { collapsed } = sidebarStore.use();
+  const shut = isCollapsed(page, collapsed);
+  const toggle = () => { haptic(); sidebarStore.set({ collapsed: { ...collapsed, [page]: !shut } }); };
   return (
-    <div className="t-screen">
-      <aside className="glass-panel sidebar" aria-label="Sidebar">
-        <div className="side-head"><b className="t-h4">Nairobi region</b><IconButton icon={<IconMenu2 size={20} />} label="Collapse sidebar" /></div>
+    <div className={cx('t-screen', shut && 'collapsed')}>
+      {/* Kit sidebar: edge to edge, 320 wide, full height, behind the transparent status bar; no corners, no shadow. */}
+      <aside className="sidebar" aria-label="Sidebar" aria-hidden={shut || undefined}>
+        <div className="side-head"><b className="t-h4">Nairobi region</b><IconButton icon={<IconMenu2 size={20} />} label="Hide sidebar" onClick={toggle} /></div>
         <label className="side-search"><IconSearch size={18} /><input placeholder="Search shops, routes, trucks" aria-label="Search shops, routes, trucks" /></label>
         <nav>{NAV.map(([l, I, r, c]) => item(l, I, r, c))}</nav>
         <div className="side-more"><span>More</span><IconChevronDown size={16} /></div>
         <nav>{MORE.map(([l, I, r]) => item(l, I, r, ''))}</nav>
       </aside>
+      {shut && <button type="button" className="glass ios-round side-show" aria-label="Show sidebar" onClick={toggle}><IconMenu2 size={20} /></button>}
       <header className="t-toolbar">
         <div><h1>{title}</h1><p>{subtitle}</p></div>
         <div className="t-toolbar-center">{center}</div>

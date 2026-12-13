@@ -74,10 +74,17 @@ function StatusBar({ d }: { d: Device }) {
     );
   }
   if (d.layout === 'tablet') {
+    // iPadOS status bar, full screen (kit "Status bar and Menu bar - iPad"): transparent over the sidebar and content.
+    // Leading: time and date at 16, 8. The menu bar is on and collapsed, showing the app name. Trailing: Wi-Fi, 100%, battery.
     return (
       <div className="sys status-ipad" style={{ height: d.statusBar.height }} aria-hidden>
-        <span className="sf"><b>{time}</b>&ensp;Wed 9 Dec</span>
-        <span className="status-glyphs"><IosGlyphs /></span>
+        <span className="ipad-lead"><span>{time}</span><span>Wed 9 Dec</span></span>
+        <span className="ipad-menubar"><b>RouTe</b></span>
+        <span className="ipad-trail">
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><path d="M8.5 2.3c2.3 0 4.4.9 6 2.4l1.2-1.2A10.2 10.2 0 0 0 8.5.6C5.7.6 3.2 1.7 1.3 3.5l1.2 1.2c1.6-1.5 3.7-2.4 6-2.4Z" /><path d="M8.5 5.6c1.4 0 2.6.5 3.6 1.4l1.2-1.2a6.9 6.9 0 0 0-9.6 0l1.2 1.2c1-.9 2.2-1.4 3.6-1.4Z" /><path d="M8.5 8.9c.5 0 1 .2 1.3.5L8.5 10.8 7.2 9.4c.3-.3.8-.5 1.3-.5Z" /></svg>
+          <span>100%</span>
+          <svg width="27" height="13" viewBox="0 0 27 13" fill="currentColor"><rect x=".5" y=".5" width="23" height="12" rx="3.6" fill="none" stroke="currentColor" strokeOpacity=".4" /><rect x="2" y="2" width="20" height="9" rx="2.2" /><path d="M25 4.5v4c.8-.3 1.4-1.1 1.4-2s-.6-1.7-1.4-2Z" opacity=".45" /></svg>
+        </span>
       </div>
     );
   }

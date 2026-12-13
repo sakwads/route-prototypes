@@ -17,12 +17,13 @@ const close = () => commandStore.set({ sheet: '', region: '' });
 
 const TABS = [['Overview', IconLayoutDashboard, 'overview'], ['Regions', IconMap, 'regions'], ['Fleet', IconTruck, 'fleet'], ['Costs', IconCoins, 'costs'], ['Stock', IconBuildingWarehouse, 'stock']] as const;
 
-function Shell({ tab, title, subtitle, children, overlay }: { tab: string; title: string; subtitle: string; children: ReactNode; overlay?: ReactNode }) {
+function Shell({ tab, title, subtitle, children, overlay, inspector }: { tab: string; title: string; subtitle: string; children: ReactNode; overlay?: ReactNode; inspector?: ReactNode }) {
   useClock('18:50');
   const { device } = useDevice();
   const outer = device.layout === 'phone';
+  const docked = !outer && !!inspector;
   return (
-    <div className="d-screen">
+    <div className={cx('d-screen', docked && 'has-inspector')}>
       <header className="duo-toolbar"><h1>{title}</h1><p>{subtitle}</p></header>
       <main className={cx('duo-content', outer ? 'outer' : 'inner')}>{children}</main>
       <div className="duo-vbar" aria-label="Vertical bar">
@@ -38,15 +39,18 @@ function Shell({ tab, title, subtitle, children, overlay }: { tab: string; title
           ))}
         </nav>
       </div>
+      {docked && inspector}
       {overlay}
     </div>
   );
 }
 
-// Inner display: tasks open in the Inspector (trailing panel, Apple sheet material, 40 pt corners).
+// Inner display: tasks open in the Inspector. On iPhone Duo, fully open, SwiftUI's .inspector is a docked trailing
+// column, not a floating panel: from just right of the fold (x 586) to the display edge, full height, square, no shadow,
+// nothing dimmed. Its flat background runs under the vertical bar; its own content is 281 wide.
 function Inspector({ title, confirm, onConfirm, children }: { title: string; confirm?: string; onConfirm?: () => void; children: ReactNode }) {
   return (
-    <aside className="glass-panel duo-inspector" role="dialog" aria-label={title}>
+    <aside className="duo-inspector" role="complementary" aria-label={title}>
       <header><button type="button" className="glass ios-round r48" aria-label="Close" onClick={close}><IconX size={24} /></button><h2>{title}</h2>
         {confirm && <button type="button" className="ios-round r48 prominent" aria-label={confirm} title={confirm} onClick={() => { haptic(20); onConfirm?.(); }}><IconCheck size={24} stroke={2.6} /></button>}</header>
       <div className="duo-inspector-body">{children}</div>
@@ -204,7 +208,7 @@ function Regions() {
   const list = (
     <div className="group bordered">
       {rows.map(r => (
-        <Row key={r.name} tall chevron lead={truckChip} title={<span className="row gap-8 center">{r.name}<Badge tone={r.open === 'None' ? 'success' : 'warning'}>{r.open}</Badge></span>}
+        <Row key={r.name} tall chevron lead={truckChip} selected={!outer && (s.region === r.name || (r.name === 'Mombasa' && s.sheet === 'held'))} title={<span className="row gap-8 center">{r.name}<Badge tone={r.open === 'None' ? 'success' : 'warning'}>{r.open}</Badge></span>}
           sub={outer ? r.short : r.lead} trail={<span className="trail-2"><b className="mono-strong">{r.sales}</b><span className="t-cap t-secondary">{r.gap}{outer ? '' : ' to target'}</span></span>}
           onClick={() => pick(r.name)} />
       ))}
@@ -222,7 +226,7 @@ function Regions() {
   }
   return (
     <Shell tab="Regions" title="Regions" subtitle={s.region === 'Nairobi' ? 'Nairobi · read-only · as of 18:50' : 'Wednesday 18:50 · 5 regions · 61 trucks'}
-      overlay={s.sheet === 'held' && <Inspector title="KDK-512 · held by Mombasa"><HeldTruck /></Inspector>}>
+      inspector={s.sheet === 'held' && <Inspector title="KDK-512"><HeldTruck /></Inspector>}>
       <div className="pane lead">
         {s.between ? <Network /> : <>
         <div><h2 className="t-h4">Biggest gap first</h2><p className="t-cap t-secondary">Wednesday, as of 18:50. Tap a region to see it read-only.</p></div>
@@ -342,8 +346,7 @@ function Fleet() {
   const outer = useDevice().device.layout === 'phone';
   if (outer) return <Shell tab="Fleet" title="Fleet" subtitle="Wed · 78% in use"><FleetSide /></Shell>;
   return (
-    <Shell tab="Fleet" title="Fleet" subtitle="Wednesday 06:00–17:00 · 61 trucks · 78% in use"
-      overlay={s.sheet === 'truck' && <Inspector title="KBT-221 · MSA R-03"><TruckDay /></Inspector>}>
+    <Shell tab="Fleet" title="Fleet" subtitle="Wednesday 06:00–17:00 · 61 trucks · 78% in use">
       <div className="pane lead">
         <Segmented label="Fleet view" options={['By hour', 'Timeline']} value={s.fleet} onChange={v => commandStore.set({ fleet: v, sheet: '' })} />
         {s.fleet === 'Timeline' ? <Timeline /> : <>
@@ -365,7 +368,7 @@ function Fleet() {
           <Button onClick={() => commandStore.set({ fleet: 'Timeline' })}>Open the fleet timeline</Button>
         </Card></>}
       </div>
-      <div className="pane trail"><FleetSide /></div>
+      <div className="pane trail">{s.fleet === 'Timeline' && s.sheet === 'truck' ? <><h2 className="t-h3">KBT-221 · MSA R-03</h2><TruckDay /></> : <FleetSide />}</div>
     </Shell>
   );
 }
@@ -542,7 +545,7 @@ function Stock() {
   }
   return (
     <Shell tab="Stock" title="Stock" subtitle={s.transfer ? 'Best fit · 800 cases from Nakuru by 23:40' : '500 ml crates · Ruaraka 0.3 days of cover'}
-      overlay={s.sheet === 'transfer' && <Inspector title="Ruaraka · 500 ml crates"><Transfers /></Inspector>}>
+      inspector={s.sheet === 'transfer' && <Inspector title="Ruaraka · 500 ml crates"><Transfers /></Inspector>}>
       <div className="pane lead"><LowStock /></div>
       <div className="pane trail">
         <Card>
