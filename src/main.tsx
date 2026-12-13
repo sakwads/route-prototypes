@@ -7,7 +7,7 @@ import './styles.css';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { IconDeviceMobile, IconDeviceTablet, IconBrandAndroid, IconBrandApple, IconBook2, IconDeviceWatch, IconLink, IconRefresh, IconSun, IconMoon, IconDeviceDesktop, IconArrowRight, IconCheck } from '@tabler/icons-react';
+import { IconDeviceMobile, IconDeviceTablet, IconBrandAndroid, IconBrandApple, IconBook2, IconDeviceWatch, IconLink, IconRefresh, IconSun, IconMoon, IconDeviceDesktop, IconArrowRight, IconCheck, IconExternalLink } from '@tabler/icons-react';
 import { devices, deviceFromLocation, type Device } from './devices';
 import { Frame, isRealDevice } from './shell/Frame';
 import { go, setTheme, useTheme, type ThemePref } from './lib/store';
@@ -31,7 +31,7 @@ function jumpsFor(d: Device): Jump[] {
   }
   if (d.app === 'lead') {
     const tab = d.layout === 'tablet';
-    return leadJumps.map(g => ({ group: g.group, items: g.items.filter(i => !tab || i[3]).map(([label, patch, phone, pad]) => ({ label, run: () => { leadStore.set(patch as never); go(tab ? pad : phone); } })) })).filter(g => g.items.length);
+    return leadJumps.map(g => ({ group: g.group, items: g.items.filter(i => (tab ? i[3] : i[2])).map(([label, patch, phone, pad]) => ({ label, run: () => { leadStore.set(patch as never); go(tab ? pad : phone); } })) })).filter(g => g.items.length);
   }
   const c = (label: string, route: string, patch: object = {}) => ({ label, run: () => { commandStore.set({ sheet: '', region: '', between: false, ...patch } as never); go(route); } });
   return [{ group: 'Central Command · Wed 18:50', items: [c('Overview', 'overview'), c('Regions', 'regions'), c('Held truck KDK-512', 'regions', { region: 'Mombasa', sheet: 'held' }), c('Nairobi read-only', 'regions', { region: 'Nairobi' }), c('Between regions', 'regions', { between: true }),
@@ -120,6 +120,13 @@ const CHOICES = [
   { id: 'android', title: 'Android', blurb: 'The driver app: pre-trip check, route, shop visit, breakdown and the day package.' },
   { id: 'wearos', title: 'Wear OS', blurb: 'The driver app on the wrist: next stop, payment, hand-offs and problems, following the phone moment by moment.' },
 ];
+// The case study on Medium, one part per persona and surface.
+const ARTICLES = [
+  { part: 'Part I', title: 'Designing the morning before the trucks roll', about: 'The overview: the 05:00 plan, the stack and why these devices', href: 'https://medium.com/@sakwads/route-pt-i-designing-the-morning-before-the-trucks-roll-2d6ec8a88cf8' },
+  { part: 'Part II', title: 'Twenty minutes at 5 AM', about: 'The region lead on the dashboard and the iPad', href: 'https://medium.com/@sakwads/route-pt-ii-twenty-minutes-at-5-am-011f43a59538' },
+  { part: 'Part III', title: 'A driver’s day, one stop at a time', about: 'The driver app on Android and Wear OS', href: 'https://medium.com/@sakwads/route-pt-iii-a-drivers-day-one-stop-at-a-time-0a6603dab39f' },
+  { part: 'Part IV', title: 'Command center: the whole country on one fold', about: 'Central Command for the national lead on the iPhone Duo', href: 'https://medium.com/@sakwads/route-pt-iii-command-center-the-whole-country-on-one-fold-0acbb68e42d7' },
+];
 function Chooser({ onPick }: { onPick: (d: Device) => void }) {
   return (
     <div className="chooser">
@@ -143,6 +150,20 @@ function Chooser({ onPick }: { onPick: (d: Device) => void }) {
             );
           })}
         </div>
+        <section className="chooser-articles" aria-labelledby="case-study">
+          <h2 id="case-study" className="t-h2">Read the case study</h2>
+          <p className="chooser-lead">Four articles on Medium walk through the design behind these prototypes.</p>
+          <div className="article-grid">
+            {ARTICLES.map(a => (
+              <a key={a.part} href={a.href} target="_blank" rel="noopener noreferrer" className="article-card">
+                <span className="t-cap t-secondary">{a.part} · Medium</span>
+                <b className="t-h3">{a.title}</b>
+                <span className="t-small t-secondary">{a.about}</span>
+                <span className="chooser-go">Read on Medium<IconExternalLink size={16} /><span className="sr-only"> (opens in a new tab)</span></span>
+              </a>
+            ))}
+          </div>
+        </section>
       </main>
     </div>
   );

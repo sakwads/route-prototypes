@@ -58,7 +58,7 @@ function StatusBar({ d }: { d: Device }) {
     // iPhone Duo: vertical status bar in the trailing Vertical Bar, under the camera on the outer display.
     const top = d.display === 'outer' ? 74 : 24;
     return (
-      <div className="sys duo-status" style={{ top, right: 18 }} aria-hidden>
+      <div className="sys duo-status" style={{ top, right: 24 }} aria-hidden>
         <span className="duo-time">{time}</span>
         <span className="duo-ring"><IconWifi size={20} stroke={2.6} /></span>
         <span className="duo-dots"><i /><i /><i /><i /></span>

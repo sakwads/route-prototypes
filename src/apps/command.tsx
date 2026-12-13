@@ -32,7 +32,7 @@ function Shell({ tab, title, subtitle, children, overlay, inspector }: { tab: st
           <button type="button" aria-label="Date"><IconCalendar size={24} /></button>
           <button type="button" aria-label="Filter"><IconFilter size={24} /></button>
         </div>
-        <nav className="glass duo-tabs" style={{ top: outer ? 384 : 375 }} aria-label="Main">
+        <nav className="glass duo-tabs" aria-label="Main">
           {TABS.map(([label, Icon, route]) => (
             <button key={label} type="button" className={cx(label === tab && 'on')} aria-label={label} aria-current={label === tab ? 'page' : undefined} title={label}
               onClick={() => { haptic(); commandStore.set({ sheet: '', region: '' }); go(route); }}><Icon size={24} stroke={2} /></button>

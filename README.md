@@ -22,7 +22,7 @@ The prototypes go with a four-part case study on Medium:
 | `/tablet` | iPad Pro 13″, landscape (1376 × 1032) | Region lead | Region dashboard | Clickable |
 | `/duo` and `/duo-open` | iPhone Duo, outer (466 × 678) and inner (951 × 669) display | National lead | Central Command | Clickable |
 
-`/` is the chooser. `?frame=iphone` also works. Screens are hash routes (`/android#/shop`), so any state can be linked.
+`/` is the chooser, with the four Medium articles under the devices. `?frame=iphone` also works. Screens are hash routes (`/android#/shop`), so any state can be linked.
 
 ## Run it
 
@@ -54,7 +54,15 @@ npm run build           # or: npm run dev (rebuilds on save)
 - The status bar has the iPadOS menu bar on, collapsed to the app name: time and date, then **RouTe**, then Wi-Fi, 100% and battery.
 - The menu button collapses the sidebar, and the content reflows to the full width with a glass button to bring it back.
   Map views (the Dispatch map and Live operations) open with the sidebar collapsed, so the map gets the room. The choice is remembered per page.
-- Drawers open in a glass Inspector on the trailing edge. Focused tasks open in a centred iPad sheet.
+- Focused tasks open in the iPad sheet: centred, 936 wide, over a dimmed screen, with a grabber, Close, a centred title, a subtitle line, the content and the actions in a footer.
+- A truck picked on the live map opens a small card on the map; "Open truck" opens its full sheet.
+- **Dispatch:** the board in every state (plan ready, escalated, auto-approved, approved, AI unavailable, data stale, map reconnecting, section error); the changes from yesterday listed in place of the held-back shops;
+  Reassign driver (pick a driver), the KCD-104 truck sheet (Route, Load, Activity and Issues tabs), ranked fixes for each held-back shop, and Plan delivery (who is behind, resend, call).
+  The map view has a routes panel: pick a route to see its windows and why it was chosen.
+- **Live operations:** the live board, the truck card and truck detail (today so far, time per shop tier, next stops), ranked reroutes, stock-out fixes, breakdown recovery, heavy rain plans, and the board after each is approved.
+- **Data freshness:** dead zone, back online and syncing, no signal for 15 min, reconnecting, data stale, and the Fleet signal sheet.
+- **Reconciliation:** counting, ready for sign-off, signed off (with the end-of-day package), Resolve R-04 (stock and cash choices side by side), R-01's minor variance and Shops not served.
+- **Cargo views:** box truck, van, motorbike and the large-order trip, each from the top, left, back and right; tap a zone for its orders; unplaced units and KDC-407 over capacity at load-out.
 
 ### iPhone Duo (Central Command)
 - Closed, the outer display is a glance. Open, the inner display shows a list and detail on either side of the fold.
@@ -66,23 +74,41 @@ npm run build           # or: npm run dev (rebuilds on save)
 ## Stories
 
 - **Driver (Android, Wear OS):** Start of day 05:08 → plan ready → pre-trip check → load check → route → arrive, check in, order, M-Pesa, deliver → problems and breakdown → hand-over → end of route → count cash → day closed. Alternative moments (payment failed, cutoff, take-over) open from Jump to.
+- **Region lead on the iPad:** Dispatch board → Reassign R-03 (pick a driver) → Fix Kahawa Wholesale → Review changes → Approve all → open KCD-104's truck sheet → View plan → Map view (pick a route) →
+  Live map: tap KCD-104 → Open truck → Review reroute → Approve → Notify warehouse → Approve top-up → (Jump to) breakdown, heavy rain, data freshness →
+  Reconciliation: Resolve R-04 → R-01 → Shops not served → Sign off → Cargo view: tap a zone, switch views and vehicles.
 - **Region lead (iPhone, iPad, Apple Watch):** approve the plan at 05:01 → load-out → live decisions at 10:34 (reroute, stock-out) → breakdown at 12:33 → heavy rain → data freshness → reconciliation and sign-off at 18:32 → cargo views.
 - **National lead (iPhone Duo):** Overview → Regions (Nairobi read-only, held truck KDK-512, between regions) → Fleet (by hour, timeline, KBT-221's day) → Costs (fuel, route margin) → Stock (cover Ruaraka: review and approve the Nakuru transfer).
 
 ## Checked
+
+- 13 Dec 2026 (iPad journeys): all 44 iPad states in Jump to, screenshotted in Light and Dark; 7,898 text nodes, no WCAG AA contrast failures, no script errors. 22 click-through checks passed, from reassigning a driver to signing off the day.
 
 - 13 Dec 2026: iPad dispatch board, dispatch map, live operations, reassign and reconciliation, and Duo regions, held truck, stock transfers and fleet timeline, all screenshotted in Light and Dark.
   The sidebar collapse and the Inspector open and close were clicked through. Text contrast passes WCAG AA in both modes.
 
 ## Changelog
 
+### 13 Dec 2026 · iPad journeys in depth
+- **iPad sheets:** every focused task now opens in the centred iPad sheet, with the actions in a footer, replacing the narrow side panel.
+- **Dispatch:** every board state now matches the dispatch screens, including the AI-unavailable brief with Retry and the changes from yesterday listed on the board. Added Reassign driver with a driver picker, the KCD-104 truck sheet with four tabs, ranked fixes for all three held-back shops, Plan delivery with resend and call, and a routes panel on the map view.
+- **Live operations:** a truck card on the map, a truck detail sheet, and ranked reroutes, stock-out fixes, recovery plans and heavy rain plans, each with a manual way out and an AI line. A rain area shows on the map. The board reflects each approval.
+- **Data freshness:** dead zone, syncing, no signal, reconnecting and stale states, with the Fleet signal sheet.
+- **Reconciliation:** counting, ready for sign-off and signed off (with the end-of-day package); Resolve R-04 side by side; R-01 and Shops not served sheets that act.
+- **Cargo views:** the views sit in one panel with a legend; tap a zone for its orders; load and placement cards; unplaced units and over-capacity states at load-out.
+- **Jump to:** 19 new iPad-only moments, so every iPad state can be opened directly.
+- Checked: all 44 iPad states in Light and Dark, and 22 click-throughs.
+
 ### 13 Dec 2026 · iPad side panel and status bar, Duo Inspector
+- **Chooser page:** added a "Read the case study" section under the devices, with a card for each of the four Medium articles (opens in a new tab).
 - **iPad sidebar:** now edge to edge (320 wide, full height, square, no shadow) and behind the status bar, instead of a floating rounded panel. Content and toolbar line up beside it.
 - **iPad sidebar collapse:** the menu button now works. Collapsing gives the content the full width and shows a glass button to reopen it. Map views open collapsed, and the map fills the content area.
 - **iPad status bar:** rebuilt as the iPadOS status bar with the menu bar showing the app name (time, date, RouTe; Wi-Fi, 100%, battery).
 - **iPad Inspector:** keeps a soft drop shadow, so it reads as floating over the board.
 - **Duo Inspector:** now a docked trailing column (flat, square, no dim, running under the vertical bar) instead of a floating rounded panel. The trailing pane steps aside, and the selected list row stays shaded.
   Titles are shortened so they fit on one line ("KDK-512").
+- **Duo layout margins:** the inner panes now sit at x 20–456 and 496–859, so the 40 pt fold region is the only gap between them (it was 72) and the trailing pane ends 20 before the side bar's buttons. Outer content keeps 20 on the left and ends 20 before the side bar (x 374). The top bar's trailing padding is 8.
+- **Duo tab bar:** the tab capsule is anchored 24 above the bottom edge on both displays. The status bar, button group and tab capsule sit 12 in from the side bar's edge (x 879 inner, 394 outer), so content ends 20 before them.
 - **Duo fleet timeline:** KBT-221's day now shows in the trailing pane beside the timeline instead of in the Inspector.
 - **README:** added the Medium case study links and trimmed it to the prototypes.
 - Checked: the screens listed under Checked, in Light and Dark.
