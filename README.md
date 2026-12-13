@@ -92,6 +92,16 @@ npm run build           # or: npm run dev (rebuilds on save)
 
 ## Changelog
 
+### 13 Dec 2026 · iPad cargo views redrawn; "Not wired yet" toast everywhere
+- **Cargo views, redrawn in full detail:** box truck, van, motorbike and the large-order trailer are now proper drawings from all four sides (Top, Left side, Back, Right side): cab, wheels, doors and curtains, side doors, panniers and the trailer's tractor. Each zone shows its stacks and how full it is, drawn as a fill level.
+- **Every cargo zone is clickable:** tap a zone in the drawing or a row in "Zones in unload order" to select it. A card opens with the shops and cases it holds, where the count came from and its status; tap a shop to open its sheet. If the zone isn't in the current view, the list switches to Top. Escape or a tap outside closes it.
+- **Cargo page layout:** a view card (freshness, title, capacity, drawing in its bay, caption) and the legend sit under the view tabs. Below are the load meter, the placement card (with "Assign zone" when units are unplaced) and the zones in unload order, each with a small position marker. The large-order trailer shows "Mombasa region dispatches this truck", and its Back view puts the load and the trip legs beside the drawing.
+- **Vehicle menu:** the toolbar now has a compact vehicle menu, so the title and subtitle stay on one line.
+- **Truck sheet, Load tab:** uses the same drawing, with clickable zones.
+- **"Not wired yet" toast (all prototypes):** tapping a control that has nothing behind it yet (for example Date, Filter and Search in the toolbars) shows a toast at the top of the browser instead of doing nothing.
+- **Story fix:** Githurai Wholesale (R-01 stop 16) holds 34 cases everywhere, so Front A's three shops add up to 61 cases, the same as on the iPhone and in the driver app.
+- Checked: every vehicle and view in Light and Dark (4,570 text nodes, no WCAG AA failures, no script errors). Zone card, Escape, list selection, shop sheet from an order, Assign zone, unload KDC-407, the Load tab and the vehicle menu all clicked through. The toast was swept across the iPad, iPhone, Android, Duo and both watches.
+
 ### 13 Dec 2026 · iPad: every page built, time can be moved on
 - **Move the day on:** a page that is waiting for its moment now says so and offers a button. Live map before 07:00 has "Simulate past 07:00" (opens the live board at 10:34), Reconciliation before 18:00 has "Simulate past 18:00" (opens the count at 18:32), and Live map after the close has "Replay from 10:34". The sidebar keeps the story time.
 - **Routes:** all 14 routes with area, progress, load and status for the time of day; filter by Needs attention or On plan; each route opens its sheet (R-01 opens the truck sheet).

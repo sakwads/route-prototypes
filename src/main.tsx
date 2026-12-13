@@ -12,6 +12,7 @@ import { devices, deviceFromLocation, type Device } from './devices';
 import { Frame, isRealDevice } from './shell/Frame';
 import { go, setTheme, useTheme, type ThemePref } from './lib/store';
 import { cx } from './lib/ui';
+import { installNotWired } from './lib/notWired';
 import { DriverApp, driverStore, driverRoutes, driverJumps } from './apps/driver';
 import { LeadApp, leadRoutes } from './apps/lead';
 import { RegionApp, regionRoutes } from './apps/region';
@@ -203,4 +204,5 @@ function Root() {
   );
 }
 
+installNotWired();
 createRoot(document.getElementById('root')!).render(<Root />);

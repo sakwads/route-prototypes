@@ -102,7 +102,7 @@ export function RouteSheet({ id }: { id: string }) {
 
 // ---------- Shops ----------
 type Shop = { name: string; seg: 'Large' | 'Medium' | 'Small'; route: string; stop: number; window: string; pays: string; cases: number; owner: string; open: string };
-const SHOPS: Shop[] = [
+export const SHOPS: Shop[] = [
   { name: 'Ruaraka Corner Shop', seg: 'Small', route: 'R-01', stop: 1, window: 'Any time', pays: 'M-Pesa', cases: 6, owner: 'Mary Wairimu', open: '06:30–20:00, closed Sun' },
   { name: 'Kasarani Mini Mart', seg: 'Medium', route: 'R-01', stop: 2, window: '06:00–08:00', pays: 'M-Pesa', cases: 10, owner: 'Joseph Mutua', open: '06:00–21:00' },
   { name: 'Kahawa Sukari Duka', seg: 'Small', route: 'R-01', stop: 3, window: 'Any time', pays: 'Cash', cases: 6, owner: 'Esther Njeri', open: '07:00–20:00' },
@@ -118,7 +118,7 @@ const SHOPS: Shop[] = [
   { name: 'Mwihoko Minimart', seg: 'Medium', route: 'R-01', stop: 13, window: 'Any time', pays: 'M-Pesa', cases: 22, owner: 'Samuel Ndungu', open: '06:00–21:00' },
   { name: 'Kahawa Wendani Shop', seg: 'Medium', route: 'R-01', stop: 14, window: 'Any time', pays: 'Airtel Money', cases: 18, owner: 'Beatrice Atieno', open: '07:00–20:00' },
   { name: 'Kenyatta Road Store', seg: 'Small', route: 'R-01', stop: 15, window: 'Any time', pays: 'Cash', cases: 12, owner: 'Francis Waweru', open: '07:00–19:00' },
-  { name: 'Githurai Wholesale', seg: 'Large', route: 'R-01', stop: 16, window: '06:00–14:00', pays: 'M-Pesa', cases: 21, owner: 'Hussein Abdi', open: '06:00–18:00 · moving to a new site' },
+  { name: 'Githurai Wholesale', seg: 'Large', route: 'R-01', stop: 16, window: '06:00–14:00', pays: 'M-Pesa', cases: 34, owner: 'Hussein Abdi', open: '06:00–18:00 · moving to a new site' },
   { name: 'Kiwanja Stores', seg: 'Medium', route: 'R-01', stop: 17, window: '14:00–16:00', pays: 'M-Pesa', cases: 15, owner: 'Caroline Wambui', open: '13:00–21:00' },
   { name: 'Kamakis Depot', seg: 'Large', route: 'R-01', stop: 18, window: 'Any time', pays: 'M-Pesa', cases: 26, owner: 'David Kiprop', open: '06:00–20:00' },
   { name: 'Kasarani Duka', seg: 'Medium', route: 'R-04', stop: 6, window: '10:00–16:00', pays: 'Cash', cases: 30, owner: 'Naomi Wangari', open: '07:00–20:00' },

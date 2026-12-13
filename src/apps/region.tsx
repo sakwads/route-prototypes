@@ -14,8 +14,8 @@ import { AiNote, Badge, Button, Card, Chip, EmptyState, Freshness, IconButton, K
 import { RouteMap, MapAttribution } from '../lib/RouteMap';
 import { useClock } from '../shell/Frame';
 import { leadStore, closeSheet, clockFor, daySummary, decisions, ROUTES, RECON_CARDS, pagePresets, type LeadState } from './leadParts';
-import { VEHICLES, VEHICLE_LABELS, VehicleCargo, type Vehicle } from './leadExtra';
 import { IpadSheet, Avatar, viewStore, r03Driver } from './regionShared';
+import { useCargo, CargoBody, CargoViewCard, VehicleSwitch } from './regionCargo';
 import { RoutesBody, RouteSheet, ShopsBody, ShopSheet, HelpBody, SettingsBody } from './regionPages';
 export { viewStore };
 
@@ -206,12 +206,11 @@ const R01_STOPS: Array<[number, string, string, string]> = [
   [7, 'Githurai 45 Traders', 'Large · 10 cases', '09:40'], [8, 'Kamiti Road Mart', 'Medium · 6 cases', '10:10'], [9, 'Zimmerman Mini Mart', '10:00–10:45 window · 6 cases', '10:30'],
   [10, 'Roysambu Fresh', '10:00–16:00 window · 6 cases', '10:55'], [11, 'Githurai Corner Shop', '11:00–14:00 window · 5 cases', '11:20'], [12, 'Kahawa West Duka', 'Small · 4 cases', '11:45'],
   [13, 'Mwihoko Minimart', 'Medium · 22 cases', '12:00'], [14, 'Kahawa Wendani Shop', 'Medium · 18 cases', '12:20'], [15, 'Kenyatta Road Store', 'Small · 12 cases', '12:45'],
-  [16, 'Githurai Wholesale', '06:00–14:00 window · 21 cases', '13:30'], [17, 'Kiwanja Stores', '14:00–16:00 window · 15 cases', '14:05'], [18, 'Kamakis Depot', 'Large · 26 cases', '14:40'],
+  [16, 'Githurai Wholesale', '06:00–14:00 window · 34 cases', '13:30'], [17, 'Kiwanja Stores', '14:00–16:00 window · 15 cases', '14:05'], [18, 'Kamakis Depot', 'Large · 26 cases', '14:40'],
 ];
 function TruckSheet({ tab }: { tab?: string }) {
   const s = leadStore.use(), vs = viewStore.use();
   const [cur, setCur] = useState(tab ?? vs.truckTab);
-  const v = VEHICLES.kcd0540;
   const tabs: Array<[string, string]> = [['Route', ''], ['Load', ''], ['Activity', ''], ['Issues', '0']];
   return (
     <IpadSheet title="Truck KCD-104 · R-01" sub="Peter Mwangi · 18 shops · departs 07:00 · loaded 05:40 · 92% of space · 5.6 t of 6.1 t"
@@ -223,8 +222,7 @@ function TruckSheet({ tab }: { tab?: string }) {
         <p className="t-cap t-secondary">Planned times. Tightest window: Kasarani Mini Mart 06:00–08:00, arrives 07:45 (15 min to spare).</p>
       </>}
       {cur === 'Load' && <>
-        <VehicleCargo v={v} />
-        <CargoLegend />
+        <CargoViewCard veh="kcd0540" />
         <div className="placed-card"><IconCircleCheck size={20} /><span><b className="t-label">All units placed</b><span className="t-cap t-secondary block">Every unit on KCD-104 has a zone. The load matches the plan.</span></span></div>
       </>}
       {cur === 'Activity' && <div className="activity">
@@ -236,9 +234,6 @@ function TruckSheet({ tab }: { tab?: string }) {
     </IpadSheet>
   );
 }
-const CargoLegend = () => (
-  <div className="cargo-legend t-cap">{[['in', 'In use'], ['free', 'Free space'], ['sel', 'Selected'], ['heavy', 'Heavy'], ['ooo', 'Out of order'], ['diff', 'Difference'], ['door', 'Doors and curtains']].map(([k, l]) => <span key={k}><i className={'lg-' + k} aria-hidden />{l}</span>)}</div>
-);
 
 const CHANGES: Array<[string, Tone, string, string, string, string]> = [
   ['Truck swapped', 'info', 'R-07', 'KCJ-118', 'KCG-341', 'Avoids the flooded Thika Rd sector; load fits at 92% of capacity.'],
@@ -765,93 +760,12 @@ function Recon() {
   );
 }
 
-// ---------- Cargo views ----------
-const ZONE_DETAIL: Record<string, { pct: string; orders: Array<[string, string, string]> }> = {
-  'Middle A': { pct: '100% full · 3 orders', orders: [['S9', 'Zimmerman Mini Mart', '6 cases'], ['S10', 'Roysambu Fresh', '6 cases'], ['S11', 'Githurai Corner Shop', '5 cases']] },
-  'Middle B': { pct: '35% full · 1 order', orders: [['S12', 'Kahawa West Duka', '4 cases']] },
-  'Front A': { pct: '90% full · 3 orders', orders: [['S15', 'Kenyatta Road Store', '12 cases'], ['S16', 'Githurai Wholesale', '21 cases'], ['S17', 'Kiwanja Stores', '15 cases']] },
-  'Front B': { pct: '100% full · 3 orders', orders: [['S13', 'Mwihoko Minimart', '22 cases'], ['S14', 'Kahawa Wendani Shop', '18 cases'], ['S18', 'Kamakis Depot', '26 cases']] },
-  'Rear B': { pct: '45% · returning', orders: [['S6', 'Roysambu Kiosk · closed, returning', '14 cases']] },
-  'Rear A': { pct: 'Empty · delivered', orders: [['S1 · S2 · S5', 'Delivered · stops 1, 2 and 5', '—']] },
-};
+// ---------- Cargo views (regionCargo.tsx) ----------
 function CargoPage() {
-  const s = leadStore.use(), vs = viewStore.use();
-  const [zone, setZone] = useState('');
-  const pre = s.phase === 'dispatch' || s.phase === 'loadout';
-  const key = s.veh === 'kcd' && pre ? 'kcd0540' : s.veh;
-  const v: Vehicle = VEHICLES[key] ?? VEHICLES.kcd;
-  const view = vs.cargoView;
-  const unplaced = s.veh === 'kcd' && s.phase === 'loadout' && !s.placedOk;
-  const over = s.veh === 'kdc' && !s.overOk;
-  const seen = view === 'Top' ? 'Seen from above' : view === 'Back' ? 'Seen from the rear doors' : `Seen from the ${view === 'Left side' ? 'left · lane A' : 'right · lane B'}`;
-  const subtitle = over ? 'Over by 1.2 t · unload Kahawa Wholesale’s 96 cases before 07:00 · updated 06:24' : unplaced ? '3 units have no zone yet · scan before 07:00 · updated 06:40'
-    : zone && ZONE_DETAIL[zone] ? `${zone} · ${ZONE_DETAIL[zone].pct} · read-only · updated ${v.at}` : `${seen} · updated ${v.at}`;
-  const labels: Array<[string, string]> = [...VEHICLE_LABELS, ...(s.veh === 'kdc' ? [['kdc', 'KDC-407'] as [string, string]] : [])];
-  const zoneRows = v.lanes.flatMap(l => l.rows);
+  const c = useCargo();
   return (
-    <Shell page="cargo" title={`Cargo view · ${v.title}`} subtitle={subtitle}
-      center={<Segmented label="Vehicle" options={labels.map(l => l[1])} value={labels.find(l => l[0] === s.veh)?.[1] ?? 'Box truck'} onChange={l => { setZone(''); leadStore.set({ veh: labels.find(x => x[1] === l)![0] }); }} />}>
-      {s.veh === 'large' && <div className="plan-banner"><IconTruck size={20} /><div className="grow"><b>Mombasa region dispatches this truck</b><p>Large-order trip, day 3 of 5 · with Mombasa region until Thu 14:00. Read-only here.</p></div></div>}
-      <Card className="cargo-stage">
-        <div className="u-tabs" role="tablist">{['Top', 'Left side', 'Back', 'Right side'].map(t => <button key={t} type="button" role="tab" aria-selected={view === t} className={cx(view === t && 'on')} onClick={() => { setZone(''); viewStore.set({ cargoView: t }); }}>{t}</button>)}</div>
-        <div className="cargo-wrap">
-          <VehicleCargo v={v} view={view} />
-          {zone && ZONE_DETAIL[zone] && (
-            <div className="map-pop zone-pop" role="dialog" aria-label={`${zone} · ${v.title}`}>
-              <div className="row between center"><b className="t-label">{zone} · {v.title}</b><IconButton icon={<IconX size={18} />} label="Close" onClick={() => setZone('')} /></div>
-              <p className="t-cap t-secondary">{ZONE_DETAIL[zone].pct}</p>
-              {ZONE_DETAIL[zone].orders.map(([st, n, q]) => <div key={st} className="kv"><span className="row gap-8"><span className="mono-s">{st}</span>{n}</span><span className="mono-s">{q}</span></div>)}
-              <p className="t-cap t-secondary">Scanned at load-out · 06:52 · J. Otieno</p>
-            </div>
-          )}
-        </div>
-        <p className="t-cap t-secondary">{v.dims}</p>
-        <CargoLegend />
-      </Card>
-      <div className="t-cols cargo-cols">
-        <div className="col gap-16">
-          <Card>
-            <div className="row between center gap-8"><b className="t-label">Load · {v.title}</b><Freshness at={v.at} /></div>
-            <Badge tone={v.status[1]}>{v.status[0]}</Badge>
-            {over && <p className="t-small">Over by 1.2 t. Unload Kahawa Wholesale’s 96 cases; they moved to R-03 at 05:14.</p>}
-            <div className="row between"><span className="t-small">Weight</span><b className="mono">{v.weight[0]}</b></div><Meter value={v.weight[1]} label="Weight" tone={v.status[1] === 'success' ? undefined : v.status[1]} />
-            <div className="row between"><span className="t-small">Volume</span><b className="mono">{v.volume[0]}</b></div><Meter value={v.volume[1]} label="Volume" tone={v.status[1] === 'success' ? undefined : v.status[1]} />
-            {over && <Button variant="primary" onClick={() => leadStore.set({ overOk: true })}>Ask crew to unload 96 cases</Button>}
-            {s.veh === 'kdc' && s.overOk && <Badge tone="success">Crew unloaded 96 cases · 06:51</Badge>}
-          </Card>
-          {unplaced ? (
-            <Card className="warn-card">
-              <div className="row gap-8 center"><IconAlertTriangle size={18} /><b className="t-label">Unplaced · 3 units</b></div>
-              <p className="t-small">Loaded at 06:31 but not scanned to a zone. Scan them before the truck leaves at 07:00.</p>
-              <div className="row gap-8 wrap"><Chip>Githurai Corner Shop · 2 crates</Chip><Chip>Kahawa West Duka · 1 crate</Chip></div>
-              <Button onClick={() => leadStore.set({ placedOk: true })}>Assign zone</Button>
-            </Card>
-          ) : <Card><div className="row gap-8 center"><IconCircleCheck size={18} /><b className="t-label">All units placed</b></div><p className="t-cap t-secondary">Every unit on {v.title} has a zone.</p></Card>}
-        </div>
-        <Card className="col gap-8">
-          {s.veh === 'large' ? <>
-            <div className="row between center gap-8"><div><b className="t-label">KDK-512 · Large order trip</b><p className="t-cap t-secondary">Day 3 of 5 · back Fri</p></div><Badge tone="info">On trip</Badge></div>
-            <Chip>With Mombasa region until Thu 14:00</Chip>
-            {([['Leg 1 · Machakos · Kilele Cash & Carry', 'Nairobi region · Mon 06:00 → 08:10', 'Delivered', 'success'], ['Leg 2 · Voi · Mwanga Mart', 'Handed to Mombasa region · Mon 08:30 → 14:20', 'Delivered', 'success'],
-              ['Leg 3 · Mombasa · Pwani Wholesale', 'Mombasa region · Wed 06:00 → 10:30', 'In progress', 'pending'], ['Return · Nairobi warehouse', 'Mombasa to Nairobi region · Thu 14:00 → Fri 16:00', 'Planned', 'neutral']] as Array<[string, string, string, Tone]>).map(([t, sub, b, tone]) =>
-              <div key={t} className="kv"><span><b className="t-label">{t}</b><small>{sub}</small></span><Badge tone={tone}>{b}</Badge></div>)}
-            <p className="t-cap t-secondary">Can dispatch: the holding region’s lead or deputy, or the national lead or deputy.</p>
-          </> : <>
-            <b className="t-label">Zones in unload order</b>
-            <p className="t-cap t-secondary">{v.note}</p>
-            {zoneRows.length === 0 && over && <p className="t-small">Rear B holds Kahawa Wholesale’s 96 cases for R-03. Every other zone matches R-04’s plan.</p>}
-            {zoneRows.map(r => {
-              const zn = r[0].split(' · ')[0];
-              const pickable = s.veh === 'kcd' && !!ZONE_DETAIL[zn] && !pre;
-              return (
-                <button key={r[0]} type="button" disabled={!pickable} aria-pressed={pickable ? zone === zn : undefined} className={cx('zone-line', zone === zn && 'on')} onClick={() => { haptic(); setZone(zone === zn ? '' : zn); }}>
-                  <span className="mono-s zone-name">{r[0]}</span><span className="zone-chip">{zone === zn && <IconCheck size={14} />}{r[1]}</span><span className="mono-s t-secondary">{r[2]}</span>
-                </button>
-              );
-            })}
-          </>}
-        </Card>
-      </div>
+    <Shell page="cargo" title={`Cargo view · ${c.v.title}`} subtitle={c.subtitle} center={<VehicleSwitch veh={c.s.veh} />}>
+      <CargoBody c={c} />
     </Shell>
   );
 }
